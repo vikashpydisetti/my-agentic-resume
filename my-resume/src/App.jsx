@@ -249,7 +249,6 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [bootSequence, setBootSequence] = useState(true);
   const [terminalLines, setTerminalLines] = useState([]);
-  const [isPrinting, setIsPrinting] = useState(false);
   const bottomRef = useRef(null);
 
   // Resume Data
@@ -356,13 +355,15 @@ export default function App() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [terminalLines]);
 
-  const handlePrint = () => {
-    setIsPrinting(true);
-    // Slight delay to allow UI to update to "Processing" before print dialog freezes JS
-    setTimeout(() => {
-      window.print();
-      setIsPrinting(false);
-    }, 800);
+  const handleDownload = () => {
+    // NOTE: For this to work, place your PDF file named 'resume.pdf' 
+    // in the 'public' folder of your React/Vite project.
+    const link = document.createElement('a');
+    link.href = '/resume.pdf'; 
+    link.download = 'Vikash_Pydisetti_Resume.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   if (bootSequence) {
@@ -405,9 +406,9 @@ export default function App() {
       `}</style>
 
       {/* Navbar */}
-      <nav className="fixed top-0 w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-800 z-40 h-16 flex items-center justify-between px-6 print:hidden">
+      <nav className="fixed top-0 w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-800 z-40 h-16 flex items-center justify-between px-4 sm:px-6 print:hidden">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 bg-gradient-to-br from-cyan-500 to-blue-600 rounded flex items-center justify-center font-bold text-white">
+          <div className="h-8 w-8 bg-gradient-to-br from-cyan-500 to-blue-600 rounded flex items-center justify-center font-bold text-white shrink-0">
             VP
           </div>
           <div className="hidden md:block">
@@ -419,33 +420,26 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex gap-4 items-center">
+        <div className="flex gap-2 sm:gap-4 items-center">
           <button 
-            onClick={handlePrint}
-            disabled={isPrinting}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono bg-slate-800 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/10 transition-all disabled:opacity-50"
+            onClick={handleDownload}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono bg-slate-800 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/10 transition-all whitespace-nowrap"
           >
-            {isPrinting ? (
-              <span className="animate-pulse flex items-center gap-2">Processing...</span>
-            ) : (
-              <>
-                <Download size={14} /> DOWNLOAD RESUME
-              </>
-            )}
+             <Download size={14} /> <span className="hidden sm:inline">DOWNLOAD RESUME</span>
           </button>
 
           <div className="flex bg-slate-800 p-1 rounded-lg">
             <button 
               onClick={() => setActiveTab('dashboard')}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-sm transition-all ${activeTab === 'dashboard' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-md text-sm transition-all ${activeTab === 'dashboard' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
             >
-              <Layout size={14} /> GUI
+              <Layout size={14} /> <span className="hidden sm:inline">GUI</span>
             </button>
             <button 
               onClick={() => setActiveTab('terminal')}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-sm transition-all ${activeTab === 'terminal' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-md text-sm transition-all ${activeTab === 'terminal' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
             >
-              <Terminal size={14} /> CLI
+              <Terminal size={14} /> <span className="hidden sm:inline">CLI</span>
             </button>
           </div>
         </div>
@@ -665,7 +659,7 @@ export default function App() {
             <div className="absolute top-4 right-4 text-slate-600 select-none">BASH</div>
             <div className="space-y-4">
               <TerminalLine text="whoami" />
-              <div className="text-slate-400 pl-6 mb-4">
+              <div className="text-slate-400 pl-6 mb-4 break-all whitespace-pre-wrap">
                 uid=1001(vikash) gid=1001(developer) groups=1001(developer),27(sudo),133(ai_agents)
               </div>
 
