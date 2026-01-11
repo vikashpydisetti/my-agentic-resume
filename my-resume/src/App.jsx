@@ -171,7 +171,7 @@ const ChatBot = ({ profile }) => {
 
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="h-14 w-14 bg-gradient-to-r from-cyan-600 to-blue-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.5)] hover:scale-110 transition-transform group"
+        className="h-14 w-14 bg-gradient-to-r from-cyan-600 to-blue-600 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.5)] hover:scale-110 transition-transform group focus:outline-none"
       >
         {isOpen ? <X className="text-white" /> : <MessageSquare className="text-white fill-white/20" />}
         {!isOpen && (
@@ -227,7 +227,7 @@ const CopyField = ({ label, value, icon: Icon }) => {
         </div>
         <button 
           onClick={handleCopy}
-          className="p-2 text-slate-500 hover:text-green-400 transition-colors"
+          className="p-2 text-slate-500 hover:text-green-400 transition-colors focus:outline-none"
           title="Copy to clipboard"
         >
           {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -327,6 +327,40 @@ export default function App() {
     }
   ];
 
+  // Dynamic Favicon Generation
+  useEffect(() => {
+    const setFavicon = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+
+      // Draw Gradient Background (matching from-cyan-500 to-blue-600)
+      const gradient = ctx.createLinearGradient(0, 0, 64, 64);
+      gradient.addColorStop(0, '#06b6d4');
+      gradient.addColorStop(1, '#2563eb');
+      
+      // Draw Square
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+
+      // Draw Text "VP"
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 32px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('VP', 32, 34);
+
+      const link = document.querySelector("link[rel~='icon']") || document.createElement('link');
+      link.type = 'image/x-icon';
+      link.rel = 'shortcut icon';
+      link.href = canvas.toDataURL();
+      document.getElementsByTagName('head')[0].appendChild(link);
+    };
+
+    setFavicon();
+  }, []);
+
   // Boot Sequence Simulation
   useEffect(() => {
     const sequence = [
@@ -386,7 +420,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-cyan-500/30 overflow-x-hidden print:bg-white print:text-black">
       
-      {/* Styles for Printing */}
+      {/* Styles for Printing and Global Overrides */}
       <style>{`
         @media print {
           @page { margin: 1cm; size: A4; }
@@ -402,6 +436,20 @@ export default function App() {
           10% { opacity: 1; }
           90% { opacity: 1; }
           100% { top: 100%; opacity: 0; }
+        }
+        
+        /* FIX: Force background color to prevent white flashes */
+        body, html {
+          background-color: #020617; /* Matches slate-950 */
+        }
+        
+        /* Custom Fade In Up Animation */
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+          animation: fadeInUp 0.5s ease-out forwards;
         }
       `}</style>
 
@@ -423,7 +471,7 @@ export default function App() {
         <div className="flex gap-2 sm:gap-4 items-center">
           <button 
             onClick={handleDownload}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono bg-slate-800 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/10 transition-all whitespace-nowrap"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono bg-slate-800 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/10 transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
           >
              <Download size={14} /> <span className="hidden sm:inline">DOWNLOAD RESUME</span>
           </button>
@@ -431,13 +479,13 @@ export default function App() {
           <div className="flex bg-slate-800 p-1 rounded-lg">
             <button 
               onClick={() => setActiveTab('dashboard')}
-              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-md text-sm transition-all ${activeTab === 'dashboard' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-md text-sm transition-all focus:outline-none ${activeTab === 'dashboard' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
             >
               <Layout size={14} /> <span className="hidden sm:inline">GUI</span>
             </button>
             <button 
               onClick={() => setActiveTab('terminal')}
-              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-md text-sm transition-all ${activeTab === 'terminal' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-md text-sm transition-all focus:outline-none ${activeTab === 'terminal' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
             >
               <Terminal size={14} /> <span className="hidden sm:inline">CLI</span>
             </button>
@@ -522,7 +570,7 @@ export default function App() {
         </header>
 
         {activeTab === 'dashboard' ? (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="animate-fade-in-up">
             
             {/* Stats Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 print:hidden">
@@ -655,7 +703,7 @@ export default function App() {
             </div>
           </div>
         ) : (
-          <div className="bg-black border border-slate-700 rounded-lg p-6 font-mono text-sm min-h-[600px] shadow-2xl relative print:hidden">
+          <div className="bg-black border border-slate-700 rounded-lg p-6 font-mono text-sm min-h-[600px] shadow-2xl relative print:hidden animate-fade-in-up">
             <div className="absolute top-4 right-4 text-slate-600 select-none">BASH</div>
             <div className="space-y-4">
               <TerminalLine text="whoami" />
